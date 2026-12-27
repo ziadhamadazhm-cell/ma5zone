@@ -1,9 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class LoginController extends ChangeNotifier {
-  // Form Key
-  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
   // Text Controllers
   final TextEditingController emailController = TextEditingController();
 
@@ -18,13 +16,10 @@ class LoginController extends ChangeNotifier {
   // Obscure Text State
   bool obscureText = true;
 
+  bool _isDisposed = false;
+
   // Login Function
-  Future<void> login() async {
-    final form = formKey.currentState;
-
-    if (form == null || !form.validate()) return;
-
-    // Get User Data
+  Future<bool> login() async {
     final String email = emailController.text.trim();
     final String password = passwordController.text.trim();
 
@@ -32,25 +27,44 @@ class LoginController extends ChangeNotifier {
       isLoading = true;
       notifyListeners();
 
-      // Authentication logic here
+      // TODO: Add Firebase Authentication here
 
       await Future.delayed(const Duration(seconds: 2));
-       clearControllers();
-      notifyListeners();
+      if (_isDisposed) return false;
+
+      resetForm();
+
+      return true;
     } catch (e) {
       debugPrint('Login Error: $e');
+      return false;
     } finally {
       isLoading = false;
-     
-     
+      if (!_isDisposed) {
+        notifyListeners();
+      }
     }
   }
 
-  // Clear Fields
-  void clearControllers() {
+  // Reset Login Form
+  void resetForm() {
+    if (_isDisposed) return;
+
+    // Clear Text Fields
     emailController.clear();
     passwordController.clear();
+
+    // Remove Focus
+    emailFocusNode.unfocus();
+    passwordFocusNode.unfocus();
+
+    // Reset Password Visibility
+    obscureText = true;
+
+    notifyListeners();
   }
+
+  
 
   // Toggle Password Visibility
   void obscureTextToggle() {
@@ -66,6 +80,7 @@ class LoginController extends ChangeNotifier {
   // Dispose
   @override
   void dispose() {
+    _isDisposed = true;
     emailController.dispose();
     passwordController.dispose();
     emailFocusNode.dispose();

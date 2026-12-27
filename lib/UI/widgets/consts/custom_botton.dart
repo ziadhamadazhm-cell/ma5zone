@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:m5zon_app/widgets/consts/custom_text.dart';
+import 'package:m5zon_app/UI/widgets/consts/custom_text.dart';
 
 class CustomBotton extends StatelessWidget {
   const CustomBotton({

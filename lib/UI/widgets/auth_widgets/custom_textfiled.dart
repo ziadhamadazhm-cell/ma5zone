@@ -25,10 +25,13 @@ class CustomTextfiled extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      /// Added onEditingComplete and textInputAction properties to the TextFormField
       onEditingComplete:  onEditingComplete,
       textInputAction: textInputAction,
 
       controller: controller,
+      /// Set obscureText based on whether the field is a password field
+      /// if it's a password field, use the obscureText property; otherwise, set it to false
       obscureText: isPassword ? obscureText : false,
       validator: validator,
       decoration: InputDecoration(
@@ -36,6 +39,9 @@ class CustomTextfiled extends StatelessWidget {
         labelStyle: const TextStyle(color: Colors.grey),
         hintText: hintText,
         hintStyle: const TextStyle(color: Colors.grey),
+
+
+        
 
         suffixIcon: isPassword
             ? IconButton(
