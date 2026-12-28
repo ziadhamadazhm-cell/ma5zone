@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 class CustomTextfiled extends StatelessWidget {
@@ -9,7 +10,10 @@ class CustomTextfiled extends StatelessWidget {
     this.obscureText = false,
     this.onVisibilityChanged,
     this.validator,
-    this.controller, this.onEditingComplete, this.textInputAction,
+    this.controller,
+    this.onEditingComplete,
+    this.textInputAction,
+    this.focusNode,
   });
 
   final String hintText;
@@ -21,17 +25,15 @@ class CustomTextfiled extends StatelessWidget {
   final TextEditingController? controller;
   final VoidCallback? onEditingComplete;
   final TextInputAction? textInputAction;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
-      /// Added onEditingComplete and textInputAction properties to the TextFormField
-      onEditingComplete:  onEditingComplete,
-      textInputAction: textInputAction,
-
+      focusNode: focusNode,
       controller: controller,
-      /// Set obscureText based on whether the field is a password field
-      /// if it's a password field, use the obscureText property; otherwise, set it to false
+      onEditingComplete: onEditingComplete,
+      textInputAction: textInputAction,
       obscureText: isPassword ? obscureText : false,
       validator: validator,
       decoration: InputDecoration(
@@ -39,10 +41,6 @@ class CustomTextfiled extends StatelessWidget {
         labelStyle: const TextStyle(color: Colors.grey),
         hintText: hintText,
         hintStyle: const TextStyle(color: Colors.grey),
-
-
-        
-
         suffixIcon: isPassword
             ? IconButton(
                 icon: Icon(
@@ -53,16 +51,13 @@ class CustomTextfiled extends StatelessWidget {
                 onPressed: onVisibilityChanged,
               )
             : null,
-
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
         ),
-
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: Colors.grey),
         ),
-
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(

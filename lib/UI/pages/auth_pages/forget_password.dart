@@ -157,7 +157,7 @@ class ForgetPassword extends StatelessWidget {
                                       Navigator.push(
                                         context,
                                         CupertinoPageRoute(
-                                          builder: (_) => const SignUp(),
+                                          builder: (_) =>  SignUp(),
                                         ),
                                       );
                                     },

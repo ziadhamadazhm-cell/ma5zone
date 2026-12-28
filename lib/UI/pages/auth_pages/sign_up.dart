@@ -9,13 +9,19 @@ import 'package:m5zon_app/UI/widgets/consts/custom_text.dart';
 import 'package:m5zon_app/UI/widgets/consts/text_botton.dart';
 import 'package:provider/provider.dart';
 
-class SignUp extends StatelessWidget {
+class SignUp extends StatefulWidget {
   const SignUp({super.key});
+
+  @override
+  State<SignUp> createState() => _SignUpState();
+}
+
+class _SignUpState extends State<SignUp> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
     final signUpController = context.read<SignUpController>();
-    final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
     return GestureDetector(
       onTap: () => signUpController.Focus_Scope(context),
       child: Form(
@@ -120,19 +126,20 @@ class SignUp extends StatelessWidget {
                           onPressed: isLoading
                               ? null
                               : () async {
-                                if (!_formKey.currentState!.validate()) return;
+                                  if (!_formKey.currentState!.validate())
+                                    return;
 
-                                final sucsses = await signUpController
-                                    .signIn();
-                                if (!context.mounted) return;
-                                if (sucsses) {
-                                  CustomSnackBar.show(
-                                    context: context,
-                                    title: "Success",
-                                    message: "Sign Up successful!",
-                                    type: SnackType.success,
-                                  );
-                                  Navigator.pushAndRemoveUntil(
+                                  final success = await signUpController
+                                      .signIn();
+                                  if (!context.mounted) return;
+                                  if (success) {
+                                    CustomSnackBar.show(
+                                      context: context,
+                                      title: "Success",
+                                      message: "Sign Up successful!",
+                                      type: SnackType.success,
+                                    );
+                                    Navigator.pushAndRemoveUntil(
                                       context,
                                       MaterialPageRoute(
                                         builder: (context) => const LoginPage(),

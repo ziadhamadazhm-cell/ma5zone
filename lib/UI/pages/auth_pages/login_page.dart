@@ -12,19 +12,28 @@ import 'package:m5zon_app/UI/widgets/consts/custom_text.dart';
 import 'package:m5zon_app/UI/widgets/consts/text_botton.dart';
 import 'package:provider/provider.dart';
 
-class LoginPage extends StatelessWidget {
+class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
   @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+  @override
   Widget build(BuildContext context) {
-    /// Get the instance of LoginController using Provider
     final loginController = context.read<LoginController>();
-    final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
     return GestureDetector(
-      onTap: () => loginController.focusOut(context),
+      behavior: HitTestBehavior.translucent,
+      onTap: () {
+        FocusScope.of(context).unfocus();
+      },
       child: Scaffold(
         body: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
           child: SafeArea(
             child: Form(
               key: _formKey,
@@ -65,14 +74,15 @@ class LoginPage extends StatelessWidget {
 
                     const Gap(20),
 
+                    // Email Field
                     CustomTextfiled(
-                      onEditingComplete: () =>
-                          loginController.emailFocusNode.requestFocus(),
+                      focusNode: loginController.emailFocusNode,
+                      onEditingComplete: () {
+                        loginController.passwordFocusNode.requestFocus();
+                      },
                       textInputAction: TextInputAction.next,
                       controller: loginController.emailController,
-                      validator: (value) {
-                        return loginController.validateEmail(value);
-                      },
+                      validator: loginController.validateEmail,
                       hintText: "Enter your email",
                       labelText: "Email",
                       isPassword: false,
@@ -80,17 +90,18 @@ class LoginPage extends StatelessWidget {
 
                     const Gap(20),
 
+                    // Password Field
                     Selector<LoginController, bool>(
                       selector: (context, controller) => controller.obscureText,
                       builder: (context, obscureText, child) {
                         return CustomTextfiled(
+                          focusNode: loginController.passwordFocusNode,
                           textInputAction: TextInputAction.done,
-                          onEditingComplete: () =>
-                              loginController.passwordFocusNode.unfocus(),
-                          controller: loginController.passwordController,
-                          validator: (value) {
-                            return loginController.validatePassword(value);
+                          onEditingComplete: () {
+                            loginController.passwordFocusNode.unfocus();
                           },
+                          controller: loginController.passwordController,
+                          validator: loginController.validatePassword,
                           hintText: "Enter password",
                           labelText: "Password",
                           isPassword: true,
@@ -103,6 +114,7 @@ class LoginPage extends StatelessWidget {
 
                     const Gap(20),
 
+                    // Forgot Password
                     Align(
                       alignment: Alignment.centerRight,
                       child: CustomTextBotton(
@@ -120,6 +132,7 @@ class LoginPage extends StatelessWidget {
 
                     const Gap(30),
 
+                    // Login Button
                     Selector<LoginController, bool>(
                       selector: (context, controller) => controller.isLoading,
                       builder: (context, isLoading, child) {
@@ -129,8 +142,11 @@ class LoginPage extends StatelessWidget {
                           onPressed: isLoading
                               ? null
                               : () async {
-                                  if (!_formKey.currentState!.validate())
+                                  FocusScope.of(context).unfocus();
+
+                                  if (!_formKey.currentState!.validate()) {
                                     return;
+                                  }
 
                                   final success = await loginController.login();
 
@@ -143,6 +159,7 @@ class LoginPage extends StatelessWidget {
                                       message: "Login successful!",
                                       type: SnackType.success,
                                     );
+
                                     Navigator.pushReplacement(
                                       context,
                                       CupertinoPageRoute(
@@ -156,6 +173,8 @@ class LoginPage extends StatelessWidget {
                     ),
 
                     const Gap(30),
+
+                    // Sign Up
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -168,26 +187,31 @@ class LoginPage extends StatelessWidget {
                         CustomTextBotton(
                           text: "Sign Up",
                           onPressed: () {
+                            loginController.resetForm();
+
                             Navigator.push(
                               context,
                               CupertinoPageRoute(
                                 builder: (context) => SignUp(),
                               ),
                             );
-                            context.read<LoginController>().resetForm();
                           },
                         ),
                       ],
                     ),
+
                     const Gap(20),
-                    Center(
-                      child: const CustomText(
+
+                    const Center(
+                      child: CustomText(
                         text: "Thank You",
                         fontSize: 22,
                         fontWeight: .bold,
                         color: Colors.black,
                       ),
                     ),
+
+                    const Gap(20),
                   ],
                 ),
               ),
