@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:m5zon_app/UI/pages/auth_pages/sign_up.dart';
+import 'package:m5zon_app/UI/widgets/consts/custom_snakbar.dart';
 import 'package:m5zon_app/controllers/page_controller/auth_controller/forget_pass.controller.dart';
 import 'package:m5zon_app/UI/widgets/auth_widgets/custom_textfiled.dart';
 import 'package:m5zon_app/UI/widgets/consts/custom_botton.dart';
@@ -13,7 +14,7 @@ class ForgetPassword extends StatelessWidget {
   ForgetPassword({super.key});
 
   // Form Key
-  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +31,7 @@ class ForgetPassword extends StatelessWidget {
         child: SafeArea(
           child: SingleChildScrollView(
             child: Form(
-              key: formKey,
+              key: _formKey,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8.0),
                 child: Column(
@@ -96,9 +97,36 @@ class ForgetPassword extends StatelessWidget {
                           isLoading: isLoading,
                           onPressed: isLoading
                               ? null
-                              : () {
-                                  if (formKey.currentState!.validate()) {
-                                    forgetPassController.forget_pass();
+                              : () async {
+                                  forgetPassController.Focus_Scope(context);
+
+                                  if (!_formKey.currentState!.validate()) {
+                                    return;
+                                  }
+
+                                  final success =
+                                      await forgetPassController.Reset_pass();
+
+                                  if (!context.mounted) return;
+
+                                  if (success) {
+                                    CustomSnackBar.show(
+                                      title: "Password Reset",
+                                      context: context,
+                                      message:
+                                          "If an account exists for this email, you will receive a password reset link.",
+                                      type: SnackType.success,
+                                      duration: const Duration(seconds: 3),
+                                    );
+                                  } else {
+                                    CustomSnackBar.show(
+                                      context: context,
+                                      title: "Authentication Error",
+                                      message:
+                                          forgetPassController.errorMessage ??
+                                          "Something went wrong. Please try again.",
+                                      type: SnackType.error,
+                                    );
                                   }
                                 },
                         );
@@ -157,7 +185,7 @@ class ForgetPassword extends StatelessWidget {
                                       Navigator.push(
                                         context,
                                         CupertinoPageRoute(
-                                          builder: (_) =>  SignUp(),
+                                          builder: (_) => SignUp(),
                                         ),
                                       );
                                     },

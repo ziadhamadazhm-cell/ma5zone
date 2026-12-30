@@ -154,10 +154,12 @@ class _LoginPageState extends State<LoginPage> {
 
                                   if (success) {
                                     CustomSnackBar.show(
+                                      title: "Login Successful",
                                       context: context,
-                                      title: "Success",
-                                      message: "Login successful!",
+                                      message:
+                                          "You have been logged in successfully.",
                                       type: SnackType.success,
+                                      duration: const Duration(seconds: 2),
                                     );
 
                                     Navigator.pushReplacement(
@@ -165,6 +167,15 @@ class _LoginPageState extends State<LoginPage> {
                                       CupertinoPageRoute(
                                         builder: (_) => const Home(),
                                       ),
+                                    );
+                                  } else {
+                                    CustomSnackBar.show(
+                                      context: context,
+                                      title: "Authentication Error",
+                                      message:
+                                          loginController.errorMessage ??
+                                          "Something went wrong. Please try again.",
+                                      type: SnackType.error,
                                     );
                                   }
                                 },

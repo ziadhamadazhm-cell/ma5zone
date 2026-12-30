@@ -39,6 +39,21 @@ abstract final class InventoryTypes {
       color: Colors.red,
     ),
     InventoryType(
+      id: 'Video game store',
+      name: 'Video Game Store',
+      description: 'Manage your video game store inventory.',
+      icon: Icons.videogame_asset,
+      color: Colors.blue,
+    ),
+    InventoryType(
+      id: 'maintenance',
+      name: 'Maintenance',
+      description: 'Manage your maintenance inventory.',
+      icon: Icons.build,
+      color: Colors.grey,
+    ),
+
+    InventoryType(
       id: 'other',
       name: 'Other',
       description: 'Manage other types of inventory.',

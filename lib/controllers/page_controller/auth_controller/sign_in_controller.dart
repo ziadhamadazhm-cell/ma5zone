@@ -1,38 +1,62 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:m5zon_app/controllers/services_controller/handel_error_services/_auth_error.dart';
+import 'package:m5zon_app/services/auth_services.dart';
 
 class SignUpController extends ChangeNotifier {
-  /// Text Controllers
+  // Auth Service
+  final AuthService _authService;
+
+  SignUpController({AuthService? authService})
+    : _authService = authService ?? AuthService();
+
+  // Text Controllers
+  final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController confirmPasswordController =
       TextEditingController();
 
-  /// Focus Nodes
+  // Focus Nodes
+  final FocusNode nameFocusNode = FocusNode();
   final FocusNode emailFocusNode = FocusNode();
   final FocusNode passwordFocusNode = FocusNode();
   final FocusNode confirmPasswordFocusNode = FocusNode();
-  // Loading State
-  bool isLoading = false;
 
-  // Obscure Text State
-  bool obscureText_password = true;
-  bool obscureText_confirmPassword = true;
+  // Loading & Error State
+  bool isLoading = false;
+  String? errorMessage;
+  String? errorCode;
+
+  // Password Visibility
+  bool obscurePassword = true;
+  bool obscureConfirmPassword = true;
 
   bool _isDisposed = false;
 
-  void Focus_Scope(BuildContext context) {
+  // Unfocus
+  void unfocusAll(BuildContext context) {
     FocusScope.of(context).unfocus();
+  }
+
+  // Validate Name
+  String? validateName(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter your name';
+    }
+
+    return null;
   }
 
   // Validate Email
   String? validateEmail(String? value) {
-    if (value == null || value.isEmpty) {
+    if (value == null || value.trim().isEmpty) {
       return 'Please enter your email address';
     }
 
-    final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+$');
+    final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
-    if (!emailRegex.hasMatch(value)) {
+    if (!emailRegex.hasMatch(value.trim())) {
       return 'Please enter a valid email address';
     }
 
@@ -65,78 +89,95 @@ class SignUpController extends ChangeNotifier {
     return null;
   }
 
-  void obscureTextToggle_password() {
-    obscureText_password = !obscureText_password;
+  // Toggle Password Visibility
+  void togglePasswordVisibility() {
+    obscurePassword = !obscurePassword;
     notifyListeners();
   }
 
-  void obscureTextToggle_confirmPassword() {
-    obscureText_confirmPassword = !obscureText_confirmPassword;
+  void toggleConfirmPasswordVisibility() {
+    obscureConfirmPassword = !obscureConfirmPassword;
     notifyListeners();
   }
 
-  // Reset Login Form
+  // Reset Form
   void resetForm() {
     if (_isDisposed) return;
 
-    // Clear Text Fields
+    nameController.clear();
     emailController.clear();
     passwordController.clear();
     confirmPasswordController.clear();
 
-    // Remove Focus
+    nameFocusNode.unfocus();
     emailFocusNode.unfocus();
     passwordFocusNode.unfocus();
     confirmPasswordFocusNode.unfocus();
 
-    // Reset Password Visibility
-    obscureText_confirmPassword = true;
-    obscureText_password = true;
+    obscurePassword = true;
+    obscureConfirmPassword = true;
+    errorMessage = null;
 
     notifyListeners();
   }
 
-  void disposeControllers() {
-    emailController.dispose();
-    passwordController.dispose();
-    confirmPasswordController.dispose();
-    emailFocusNode.dispose();
-    passwordFocusNode.dispose();
-    confirmPasswordFocusNode.dispose();
+  // Sign Up
+  Future<bool> signUp() async {
+    if (_isDisposed || isLoading) return false;
+
+    final name = nameController.text.trim();
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+
+    isLoading = true;
+    errorCode = null;
+    errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _authService.signUp(name: name, email: email, password: password);
+
+      resetForm();
+      return true;
+    } on FirebaseAuthException catch (e) {
+      errorCode = e.code;
+
+      final error = AuthErrorHandler.handle(e.code);
+      errorMessage = error.message;
+
+      debugPrint('Firebase Error: ${e.code}');
+      debugPrint('Error Message: ${error.message}');
+
+      return false;
+    } catch (e) {
+      errorCode = 'unknown';
+      errorMessage = 'Something went wrong. Please try again.';
+
+      debugPrint('Sign Up Error: $e');
+
+      return false;
+    } finally {
+      if (!_isDisposed) {
+        isLoading = false;
+        notifyListeners();
+      }
+    }
   }
 
   @override
   void dispose() {
     _isDisposed = true;
-    disposeControllers();
+
+    nameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    confirmPasswordController.dispose();
+
+    nameFocusNode.dispose();
+    emailFocusNode.dispose();
+    passwordFocusNode.dispose();
+    confirmPasswordFocusNode.dispose();
+
     super.dispose();
-  }
-
-  Future<bool> signIn() async {
-    // Get User Data
-    final String email = emailController.text.trim();
-    final String password = passwordController.text.trim();
-
-    try {
-      isLoading = true;
-      notifyListeners();
-
-      // Authentication logic here
-
-      await Future.delayed(const Duration(seconds: 2));
-      if (_isDisposed) return false;
-
-      resetForm();
-
-      return true;
-    } catch (e) {
-      debugPrint('Sign In Error: $e');
-      return false;
-    } finally {
-      isLoading = false;
-      if (!_isDisposed) {
-        notifyListeners();
-      }
-    }
   }
 }

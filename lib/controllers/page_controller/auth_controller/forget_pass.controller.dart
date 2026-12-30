@@ -1,10 +1,19 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:m5zon_app/controllers/services_controller/handel_error_services/_auth_error.dart';
+import 'package:m5zon_app/services/auth_services.dart';
 
 class ForgetPassController extends ChangeNotifier {
   final TextEditingController emailController = TextEditingController();
   final FocusNode emailFocusNode = FocusNode();
   bool isLoading = false;
   bool _isDisposed = false;
+  final AuthService _authService = AuthService();
+   
+
+  String? errorMessage;
+  String? errorCode;
+
 
   String? Function(String?)? validateEmail = (value) {
     if (value == null || value.isEmpty) {
@@ -24,26 +33,41 @@ class ForgetPassController extends ChangeNotifier {
     FocusScope.of(context).unfocus();
   }
 
-  void forget_pass() async {
-    // Get User Data
-    final String email = emailController.text.trim();
+ Future<bool> Reset_pass() async {
+    if (_isDisposed || isLoading) return false;
+
+    final email = emailController.text.trim();
+
+    isLoading = true;
+    errorCode = null;
+    errorMessage = null;
+    notifyListeners();
 
     try {
-      isLoading = true;
-      notifyListeners();
+      await _authService.resetPassword(email: email);
 
-      // Authentication logic here
+      resetForm();
+      return true;
+    } on FirebaseAuthException catch (e) {
+      errorCode = e.code;
 
-      await Future.delayed(const Duration(seconds: 2));
-      if (_isDisposed) return;
+      final error = AuthErrorHandler.handle(e.code);
+      errorMessage = error.message;
 
-      clearControllers();
-      notifyListeners();
+      debugPrint('Firebase Error: ${e.code}');
+      debugPrint('Error Message: ${error.message}');
+
+      return false;
     } catch (e) {
-      debugPrint('Sign In Error: $e');
+      errorCode = 'unknown';
+      errorMessage = 'Something went wrong. Please try again.';
+
+      debugPrint('Sign Up Error: $e');
+
+      return false;
     } finally {
-      isLoading = false;
       if (!_isDisposed) {
+        isLoading = false;
         notifyListeners();
       }
     }

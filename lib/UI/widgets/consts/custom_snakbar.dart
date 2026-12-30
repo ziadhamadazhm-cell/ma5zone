@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 enum SnackType { success, error, warning, info }
 
+
 class CustomSnackBar {
   static void show({
     required BuildContext context,

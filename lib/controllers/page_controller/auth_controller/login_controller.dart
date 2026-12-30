@@ -1,7 +1,14 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:m5zon_app/controllers/services_controller/handel_error_services/_auth_error.dart';
+import 'package:m5zon_app/services/auth_services.dart';
 
 class LoginController extends ChangeNotifier {
+  final AuthService _authService;
+
+  LoginController({AuthService? authService})
+    : _authService = authService ?? AuthService();
   // Text Controllers
   final TextEditingController emailController = TextEditingController();
 
@@ -9,9 +16,12 @@ class LoginController extends ChangeNotifier {
 
   final FocusNode emailFocusNode = FocusNode();
   final FocusNode passwordFocusNode = FocusNode();
+  String? errorCode;
 
   // Loading State
   bool isLoading = false;
+
+  String? errorMessage;
 
   // Obscure Text State
   bool obscureText = true;
@@ -20,27 +30,41 @@ class LoginController extends ChangeNotifier {
 
   // Login Function
   Future<bool> login() async {
-    final String email = emailController.text.trim();
-    final String password = passwordController.text.trim();
+    if (_isDisposed || isLoading) return false;
+
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+
+    isLoading = true;
+    errorCode = null;
+    errorMessage = null;
+    notifyListeners();
 
     try {
-      isLoading = true;
-      notifyListeners();
-
-      // TODO: Add Firebase Authentication here
-
-      await Future.delayed(const Duration(seconds: 2));
-      if (_isDisposed) return false;
+      await _authService.signIn(email: email, password: password);
 
       resetForm();
-
       return true;
+    } on FirebaseAuthException catch (e) {
+      errorCode = e.code;
+
+      final error = AuthErrorHandler.handle(e.code);
+      errorMessage = error.message;
+
+      debugPrint('Firebase Error: ${e.code}');
+      debugPrint('Error Message: ${error.message}');
+
+      return false;
     } catch (e) {
+      errorCode = 'unknown';
+      errorMessage = 'Something went wrong. Please try again.';
+
       debugPrint('Login Error: $e');
+
       return false;
     } finally {
-      isLoading = false;
       if (!_isDisposed) {
+        isLoading = false;
         notifyListeners();
       }
     }
@@ -50,21 +74,17 @@ class LoginController extends ChangeNotifier {
   void resetForm() {
     if (_isDisposed) return;
 
-    // Clear Text Fields
     emailController.clear();
     passwordController.clear();
 
-    // Remove Focus
     emailFocusNode.unfocus();
     passwordFocusNode.unfocus();
 
-    // Reset Password Visibility
     obscureText = true;
+    errorMessage = null;
 
     notifyListeners();
   }
-
-  
 
   // Toggle Password Visibility
   void obscureTextToggle() {
@@ -101,7 +121,6 @@ class LoginController extends ChangeNotifier {
     }
 
     return null;
-    
   }
 
   // Validate Password
@@ -116,8 +135,4 @@ class LoginController extends ChangeNotifier {
 
     return null;
   }
-
-  
-
-
 }

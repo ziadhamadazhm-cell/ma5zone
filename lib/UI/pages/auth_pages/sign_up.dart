@@ -23,7 +23,7 @@ class _SignUpState extends State<SignUp> {
   Widget build(BuildContext context) {
     final signUpController = context.read<SignUpController>();
     return GestureDetector(
-      onTap: () => signUpController.Focus_Scope(context),
+      onTap: () => signUpController.unfocusAll(context),
       child: Form(
         key: _formKey,
         child: Scaffold(
@@ -67,6 +67,18 @@ class _SignUpState extends State<SignUp> {
                     ),
                     const Gap(20),
                     CustomTextfiled(
+                      controller: signUpController.nameController,
+                      focusNode: signUpController.nameFocusNode,
+                      onEditingComplete: () =>
+                          signUpController.nameFocusNode.unfocus(),
+                      textInputAction: TextInputAction.next,
+                      hintText: "Enter Your Username",
+                      labelText: "Name",
+                      isPassword: false,
+                      validator: signUpController.validateName,
+                    ),
+                    const Gap(20),
+                    CustomTextfiled(
                       hintText: "Enter Your Email",
                       labelText: "Email",
                       isPassword: false,
@@ -77,8 +89,7 @@ class _SignUpState extends State<SignUp> {
                     ),
                     const Gap(20),
                     Selector<SignUpController, bool>(
-                      selector: (_, controller) =>
-                          controller.obscureText_password,
+                      selector: (_, controller) => controller.obscurePassword,
                       builder: (context, obscureText, _) {
                         return CustomTextfiled(
                           controller: signUpController.passwordController,
@@ -96,7 +107,7 @@ class _SignUpState extends State<SignUp> {
                     const Gap(20),
                     Selector<SignUpController, bool>(
                       selector: (_, controller) =>
-                          controller.obscureText_confirmPassword,
+                          controller.obscureConfirmPassword,
                       builder: (context, obscureText, _) {
                         return CustomTextfiled(
                           controller:
@@ -110,7 +121,7 @@ class _SignUpState extends State<SignUp> {
                           textInputAction: TextInputAction.done,
                           obscureText: obscureText,
                           onVisibilityChanged: () => signUpController
-                              .obscureTextToggle_confirmPassword(),
+                              .toggleConfirmPasswordVisibility(),
                         );
                       },
                     ),
@@ -130,21 +141,35 @@ class _SignUpState extends State<SignUp> {
                                     return;
 
                                   final success = await signUpController
-                                      .signIn();
+                                      .signUp();
                                   if (!context.mounted) return;
                                   if (success) {
                                     CustomSnackBar.show(
                                       context: context,
-                                      title: "Success",
-                                      message: "Sign Up successful!",
+                                      title: "Sign Up Successful",
+                                      message:
+                                          "Sign Up Successful. Please Login.",
+                                          
                                       type: SnackType.success,
+                                      duration: const Duration(seconds: 2),
                                     );
+
                                     Navigator.pushAndRemoveUntil(
                                       context,
                                       MaterialPageRoute(
                                         builder: (context) => const LoginPage(),
                                       ),
                                       (route) => false,
+                                    );
+                                  } else {
+                                    CustomSnackBar.show(
+                                      context: context,
+                                      title: "Authentication Error",
+                                      message:
+                                          signUpController.errorMessage ??
+                                          "Something went wrong. Please try again.",
+                                      type: SnackType.error,
+                                      duration: const Duration(seconds: 2),
                                     );
                                   }
                                 },
