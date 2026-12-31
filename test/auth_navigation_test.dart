@@ -20,8 +20,9 @@ void _assertNoUnexpectedException(WidgetTester tester) {
 }
 
 void _setPhoneViewport(WidgetTester tester) {
-  tester.view.physicalSize = const Size(1080, 2400);
-  tester.view.devicePixelRatio = 2.6;
+  // Use enough logical width/height so Flutter's wide Ahem test font fits Rows/Columns.
+  tester.view.physicalSize = const Size(1440, 2800);
+  tester.view.devicePixelRatio = 2.0;
   addTearDown(() {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();

@@ -4,6 +4,8 @@ import 'package:m5zon_app/UI/pages/invintory_pages/mobile_shop_page/home_mobile.
 import 'package:m5zon_app/UI/pages/invintory_pages/mobile_shop_page/root_home_mobile.dart';
 import 'package:m5zon_app/controllers/const_controller/clock_controller.dart';
 import 'package:m5zon_app/controllers/page_controller/invintory_controller/mobile_invintory_controller/home_controller_mobile.dart';
+import 'package:m5zon_app/controllers/page_controller/invintory_controller/mobile_invintory_controller/sales_chart_controller.dart';
+import 'package:m5zon_app/controllers/page_controller/invintory_controller/mobile_invintory_controller/top_products_controller.dart';
 import 'package:m5zon_app/controllers/page_controller/auth_controller/forget_pass.controller.dart';
 import 'package:m5zon_app/controllers/page_controller/auth_controller/login_controller.dart';
 import 'package:m5zon_app/controllers/page_controller/auth_controller/sign_in_controller.dart';
@@ -28,6 +30,9 @@ void main() async {
         ChangeNotifierProvider(create: (_) => ForgetPassController()),
         ChangeNotifierProvider(create: (_) => HomeController()),
         ChangeNotifierProvider(create: (_) => HomeControllerMobile()),
+        // Mobile Store Dashboard controllers (Sales Analytics & Top Selling Products)
+        ChangeNotifierProvider(create: (_) => SalesChartController()),
+        ChangeNotifierProvider(create: (_) => TopProductsController()),
         ChangeNotifierProvider(create: (_) => ClockController()),
       ],
       child: const MyApp(),
