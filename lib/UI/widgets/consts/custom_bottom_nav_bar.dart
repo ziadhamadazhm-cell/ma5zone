@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class CustomBottomNavBar extends StatelessWidget {
@@ -16,7 +15,7 @@ class CustomBottomNavBar extends StatelessWidget {
   static const List<_NavItem> items = [
     _NavItem(icon: Icons.grid_view_rounded, label: 'Home'),
     _NavItem(icon: Icons.inventory_2_outlined, label: 'Inventory'),
-    _NavItem(icon: Icons.bar_chart_rounded, label: 'Reports'),
+    _NavItem(icon: Icons.category_rounded, label: 'Categories'),
     _NavItem(icon: Icons.person_outline_rounded, label: 'Profile'),
   ];
 
@@ -30,9 +29,7 @@ class CustomBottomNavBar extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: const Color(0xFFE9EEF5),
-          ),
+          border: Border.all(color: const Color(0xFFE9EEF5)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.07),
@@ -56,7 +53,12 @@ class CustomBottomNavBar extends StatelessWidget {
                   margin: const EdgeInsets.symmetric(horizontal: 3),
                   decoration: BoxDecoration(
                     color: selected
-                        ? primaryColor.withValues(alpha: 0.10)
+                        ? const Color.fromARGB(
+                            255,
+                            0,
+                            255,
+                            136,
+                          ).withValues(alpha: 0.10)
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(18),
                   ),
@@ -67,10 +69,7 @@ class CustomBottomNavBar extends StatelessWidget {
                     transitionBuilder: (child, animation) {
                       return FadeTransition(
                         opacity: animation,
-                        child: ScaleTransition(
-                          scale: animation,
-                          child: child,
-                        ),
+                        child: ScaleTransition(scale: animation, child: child),
                       );
                     },
                     child: selected
@@ -79,11 +78,7 @@ class CustomBottomNavBar extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                item.icon,
-                                size: 21,
-                                color: primaryColor,
-                              ),
+                              Icon(item.icon, size: 21, color: primaryColor),
                               const SizedBox(height: 3),
                               Text(
                                 item.label,
@@ -120,8 +115,5 @@ class _NavItem {
   final IconData icon;
   final String label;
 
-  const _NavItem({
-    required this.icon,
-    required this.label,
-  });
+  const _NavItem({required this.icon, required this.label});
 }

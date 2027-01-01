@@ -43,6 +43,12 @@ class DashboardCardsDataOverview {
       gradient: LinearGradient(colors: [Color(0xFF4CAF50), Color(0xFF388E3C)]),
       isShortcut: true,
     ),
+    DashboardCardModel(
+      title: 'Add Category',
+      icon: Icons.category_rounded,
+      gradient: LinearGradient(colors: [Color(0xFF4A90E2), Color(0xFF4A90E2)]),
+      isShortcut: true,
+    ),
 
     DashboardCardModel(
       title: 'POS',
@@ -62,6 +68,12 @@ class DashboardCardsDataOverview {
       title: 'Reports',
       icon: Icons.bar_chart_rounded,
       gradient: LinearGradient(colors: [Color(0xFFE88D08), Color(0xFFE88D08)]),
+      isShortcut: true,
+    ),
+    DashboardCardModel(
+      title: 'Shop expenses',
+      icon: Icons.attach_money_rounded,
+      gradient: LinearGradient(colors: [Color(0xFFB748BC), Color(0xFFB748BC)]),
       isShortcut: true,
     ),
   ];

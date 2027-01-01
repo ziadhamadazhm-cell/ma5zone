@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:m5zon_app/UI/pages/auth_pages/login_page.dart';
-import 'package:m5zon_app/UI/pages/invintory_pages/mobile_shop_page/home_mobile.dart';
-import 'package:m5zon_app/UI/pages/invintory_pages/mobile_shop_page/root_home_mobile.dart';
 import 'package:m5zon_app/controllers/const_controller/clock_controller.dart';
+import 'package:m5zon_app/controllers/page_controller/invintory_controller/mobile_invintory_controller/category_controller/category_controller.dart';
 import 'package:m5zon_app/controllers/page_controller/invintory_controller/mobile_invintory_controller/home_controller_mobile.dart';
 import 'package:m5zon_app/controllers/page_controller/invintory_controller/mobile_invintory_controller/sales_chart_controller.dart';
 import 'package:m5zon_app/controllers/page_controller/invintory_controller/mobile_invintory_controller/top_products_controller.dart';
@@ -15,7 +13,6 @@ import 'package:provider/provider.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 
-import 'package:m5zon_app/UI/pages/home/home.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,6 +31,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => SalesChartController()),
         ChangeNotifierProvider(create: (_) => TopProductsController()),
         ChangeNotifierProvider(create: (_) => ClockController()),
+        ChangeNotifierProvider(create: (_) => CategoryController()),
       ],
       child: const MyApp(),
     ),

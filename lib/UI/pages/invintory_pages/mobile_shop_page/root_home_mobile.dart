@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:m5zon_app/UI/pages/invintory_pages/mobile_shop_page/categoryes.dart';
 import 'package:m5zon_app/UI/pages/invintory_pages/mobile_shop_page/home_mobile.dart';
 import 'package:m5zon_app/UI/pages/invintory_pages/mobile_shop_page/root_home_mobile.dart';
 import 'package:m5zon_app/UI/widgets/consts/custom_bottom_nav_bar.dart';
@@ -8,10 +9,10 @@ import 'package:provider/provider.dart';
 class RootHome_mobile extends StatelessWidget {
   const RootHome_mobile({super.key});
 
-  static  List<Widget> pages = [
+  static List<Widget> pages = [
     HomeMobile(),
     SizedBox.shrink(), // Inventory
-    SizedBox.shrink(), // Reports
+    Categoryes(), // Categories
     SizedBox.shrink(), // Profile
   ];
 

@@ -1,6 +1,9 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:m5zon_app/UI/pages/auth_pages/login_page.dart';
+import 'package:m5zon_app/UI/pages/invintory_pages/mobile_shop_page/add_category.dart';
+import 'package:m5zon_app/UI/pages/invintory_pages/mobile_shop_page/categoryes.dart';
 import 'package:m5zon_app/UI/widgets/consts/custom_aleart_dialog.dart';
 import 'package:m5zon_app/UI/widgets/consts/custom_botton_logout.dart';
 import 'package:m5zon_app/UI/widgets/consts/custom_clock.dart';
@@ -166,6 +169,15 @@ class HomeMobile extends StatelessWidget {
                         /// Navigate to the New Client page
                       } else if (card.title == 'Reports') {
                         /// Navigate to the Reports page
+                      } else if (card.title == 'Add Category') {
+                        Navigator.push(
+                          context,
+                          CupertinoPageRoute(
+                            builder: (context) => Categoryes(),
+                          ),
+                        );
+                      } else if (card.title == 'Shop expenses') {
+                        /// Navigate to the Shop Expenses page
                       }
                     },
                     icon: card.icon,
